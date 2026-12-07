@@ -1,5 +1,7 @@
 # Host Network Contention Across Processor Architectures
 
+[![Data DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24958161.svg)](https://doi.org/10.5281/zenodo.24958161)
+
 Code for a measurement study that repeats the host network contention experiments of
 Vuppalapati et al., *Understanding the Host Network* (ACM SIGCOMM 2024,
 [paper](https://doi.org/10.1145/3651890.3672271),
@@ -67,14 +69,17 @@ perf uncore counters, MSRs, raw NVMe access and `numactl`.
 
 ## Data and figures
 
-Raw results for all 3,113 runs (about 1.1 GB) and the verified summary numbers are on
+Raw results for all 3,113 runs and the verified summary numbers
+(`results/compare-1204/numbers.md`, `share.csv`) are on
 Zenodo: **DOI: [10.5281/zenodo.24958161](https://doi.org/10.5281/zenodo.24958161)**.
+The archive is 120 MB compressed and about 1.1 GB extracted.
 
-To regenerate the figures, extract the archive into `harness/results/` and run, from
-`harness/` (requires matplotlib):
+To regenerate the figures (requires matplotlib), download
+`host_contention_results.tar.gz` from the record, then from the repository root:
 
 ```
-python3 scripts/paper_figures.py
+tar -xzf host_contention_results.tar.gz -C harness/    # creates harness/results/
+cd harness && python3 scripts/paper_figures.py
 ```
 
 Figures are written to `harness/figures/`.
