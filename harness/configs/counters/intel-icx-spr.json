@@ -1,0 +1,62 @@
+{
+  "name": "intel-icx-spr",
+  "verified": true,
+  "notes": [
+    "Intel Ice Lake-SP / Sapphire Rapids. Ice Lake event names are in perf's icelakex JSON since perf 5.14 (CAS_COUNT.RD/WR = event 0x04 umask 0x0f/0x30 on the programmable iMC counters). Still verify with `hcs probe --perf-list`; Sapphire/Emerald Rapids names were not checked.",
+    "Ice Lake splits the memory controller into two pseudo-channels (pch0/pch1); occupancy is summed over both.",
+    "The baseline repo only had partial Ice Lake support; the IIO/CHA groups from the Cascade Lake preset need new encodings here.",
+    "Checked on CloudLab sm110p (Xeon Silver 4314, Ubuntu 24.04, perf 6.8) on 2026-11-15: unc_m_clockticks and mem_load_retired.l1_miss are not in this perf's icelakex table, so the preset uses the kernel alias uncore_imc/clockticks/ and the raw MEM_LOAD_RETIRED.L1_MISS encoding (event 0xd1, umask 0x08). All other names exist.",
+    "VERIFIED on sm110p 2026-11-15: unc_m_cas_count.rd/.wr are reported unscaled, in 64-byte units (the pilot read exactly 1/64 of app throughput before adding '* 64'; after it, 1.01-1.06).",
+    "sm220u pilot-sweep 2026-11-19: C2M ratios 1.03-1.07 (preset fine on 2 sockets, uncore summed over both). DDIO still keeps part of the P2M traffic out of DRAM even with 2 MB per-QP RDMA buffers: memory/app = 0.67 (RDMA write, 100G), 0.25 (RDMA write, 25G), 0.81 (RDMA read), 0.70 (one drive at 2 GB/s), 1.01 (one drive unlimited), 0.60 (4 drives + RDMA, 37.5 GB/s app, 22.4 GB/s DRAM). Use counter memory GB/s for the P2M share on Intel."
+  ],
+  "groups": [
+    {
+      "name": "imc_bw",
+      "scope": "system",
+      "events": {
+        "cas_rd": "unc_m_cas_count.rd",
+        "cas_wr": "unc_m_cas_count.wr",
+        "dclk": "uncore_imc/clockticks/"
+      }
+    },
+    {
+      "name": "imc_rpq",
+      "scope": "system",
+      "events": {
+        "rpq_occ0": "unc_m_rpq_occupancy_pch0",
+        "rpq_occ1": "unc_m_rpq_occupancy_pch1",
+        "rpq_ins0": "unc_m_rpq_inserts.pch0",
+        "rpq_ins1": "unc_m_rpq_inserts.pch1"
+      }
+    },
+    {
+      "name": "imc_wpq",
+      "scope": "system",
+      "events": {
+        "wpq_occ0": "unc_m_wpq_occupancy_pch0",
+        "wpq_occ1": "unc_m_wpq_occupancy_pch1",
+        "wpq_ins0": "unc_m_wpq_inserts.pch0",
+        "wpq_ins1": "unc_m_wpq_inserts.pch1"
+      }
+    },
+    {
+      "name": "lfb",
+      "scope": "c2m_cpus",
+      "events": {
+        "l1_pend": "l1d_pend_miss.pending",
+        "l1_pend_cycles": "l1d_pend_miss.pending_cycles",
+        "l1_miss": "cpu/event=0xd1,umask=0x08/",
+        "lfb_full": "l1d_pend_miss.fb_full"
+      }
+    }
+  ],
+  "derived": {
+    "mem_read_GBps": "cas_rd * 64 / window_s / 1e9",
+    "mem_write_GBps": "cas_wr * 64 / window_s / 1e9",
+    "mc_read_queue_ns": "(rpq_occ0 + rpq_occ1) / (rpq_ins0 + rpq_ins1) / dclk_hz * 1e9",
+    "mc_write_queue_ns": "(wpq_occ0 + wpq_occ1) / (wpq_ins0 + wpq_ins1) / dclk_hz * 1e9",
+    "lfb_occupancy_per_core": "l1_pend / l1_pend_cycles",
+    "c2m_read_latency_ns": "l1_pend / l1_miss / core_hz * 1e9",
+    "lfb_full_frac": "lfb_full / l1_pend_cycles"
+  }
+}

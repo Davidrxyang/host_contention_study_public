@@ -1,0 +1,12 @@
+{
+  "deadline": "2026-11-20T11:30:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/sm220u",
+  "name": "sm220u-node1",
+  "platform": "configs/platforms/sm220u-node1.json",
+  "_comment": "Storage-only sweep (up to 8 drives); no network, so it can run while node0 waits.",
+  "steps": [
+    {
+      "spec": "configs/experiments/sweep-storage.json"
+    }
+  ]
+}

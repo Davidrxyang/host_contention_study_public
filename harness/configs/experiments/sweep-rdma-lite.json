@@ -1,0 +1,162 @@
+{
+  "repetitions": 3,
+  "shuffle": true,
+  "timing": {
+    "warmup_s": 10,
+    "measure_s": 60,
+    "cooldown_s": 10,
+    "settle_s": 2,
+    "rest_s": 5
+  },
+  "counters": {
+    "enabled": true,
+    "slot_s": 5
+  },
+  "c2m_defaults": {
+    "pattern": "seq",
+    "buffer": "1G"
+  },
+  "expect_system": {
+    "governor": "performance",
+    "boost": "off",
+    "prefetch": "off"
+  },
+  "name": "sweep-rdma-lite",
+  "seed": 12,
+  "description": "Trimmed sweep-rdma for a ~9 h window: C2M cores 1/8/16, RDMA at 25 and 50 Gb/s and unlimited. P2M intensity sweep with RDMA: the four quadrants with the NIC rate-limited to 25/50/75 Gb/s and unlimited. 2 MB messages on 16 QPs per stream with a buffer per QP (64 MB total) so the traffic misses the LLC and reaches DRAM even with Intel DDIO on; verify with check-counters (memory GB/s should match the NIC rate in the P2M-only runs). RDMA reads give a much larger P2M-Read than our drives can write. perftest's SW rate limiter on ib_read_bw is unverified: check the P2M-only runs hit their target rates in the pilot.",
+  "c2m_core_counts": [
+    1,
+    8,
+    16
+  ],
+  "scenarios": [
+    {
+      "id": "q1",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "rdma",
+        "msg_size": 2097152,
+        "qps": 16,
+        "streams": 2,
+        "mr_per_qp": true,
+        "mem_op": "write"
+      },
+      "p2m_levels": [
+        {
+          "label": "g25",
+          "set": {
+            "rate_gbps": 25
+          }
+        },
+        {
+          "label": "g50",
+          "set": {
+            "rate_gbps": 50
+          }
+        },
+        {
+          "label": "max",
+          "set": {}
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "rdma",
+        "msg_size": 2097152,
+        "qps": 16,
+        "streams": 2,
+        "mr_per_qp": true,
+        "mem_op": "read"
+      },
+      "p2m_levels": [
+        {
+          "label": "g25",
+          "set": {
+            "rate_gbps": 25
+          }
+        },
+        {
+          "label": "g50",
+          "set": {
+            "rate_gbps": 50
+          }
+        },
+        {
+          "label": "max",
+          "set": {}
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "c2m": {
+        "workload": "readwrite"
+      },
+      "p2m": {
+        "kind": "rdma",
+        "msg_size": 2097152,
+        "qps": 16,
+        "streams": 2,
+        "mr_per_qp": true,
+        "mem_op": "write"
+      },
+      "p2m_levels": [
+        {
+          "label": "g25",
+          "set": {
+            "rate_gbps": 25
+          }
+        },
+        {
+          "label": "g50",
+          "set": {
+            "rate_gbps": 50
+          }
+        },
+        {
+          "label": "max",
+          "set": {}
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "c2m": {
+        "workload": "readwrite"
+      },
+      "p2m": {
+        "kind": "rdma",
+        "msg_size": 2097152,
+        "qps": 16,
+        "streams": 2,
+        "mr_per_qp": true,
+        "mem_op": "read"
+      },
+      "p2m_levels": [
+        {
+          "label": "g25",
+          "set": {
+            "rate_gbps": 25
+          }
+        },
+        {
+          "label": "g50",
+          "set": {
+            "rate_gbps": 50
+          }
+        },
+        {
+          "label": "max",
+          "set": {}
+        }
+      ]
+    }
+  ]
+}

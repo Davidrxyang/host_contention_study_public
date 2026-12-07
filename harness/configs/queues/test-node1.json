@@ -1,0 +1,8 @@
+{
+  "name": "test-node1",
+  "platform": "configs/platforms/test-node1.json",
+  "proj_dir": "/proj/<project>/hcs-results/test",
+  "steps": [
+    {"spec": "configs/experiments/pilot-quadrants.json"}
+  ]
+}

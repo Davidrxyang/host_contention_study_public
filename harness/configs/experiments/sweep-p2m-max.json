@@ -1,0 +1,134 @@
+{
+  "repetitions": 3,
+  "shuffle": true,
+  "timing": {
+    "warmup_s": 10,
+    "measure_s": 60,
+    "cooldown_s": 10,
+    "settle_s": 2,
+    "rest_s": 5
+  },
+  "counters": {
+    "enabled": true,
+    "slot_s": 5
+  },
+  "c2m_defaults": {
+    "pattern": "seq",
+    "buffer": "1G"
+  },
+  "expect_system": {
+    "governor": "performance",
+    "boost": "off",
+    "prefetch": "off"
+  },
+  "name": "sweep-p2m-max",
+  "seed": 13,
+  "description": "Highest P2M share a node can produce: every local NVMe drive and RDMA at full rate together (storage reads + RDMA writes for P2M-Write; storage writes + RDMA reads for P2M-Read), over the full C2M core range. Closest we can get to the paper's ~28% P2M share on high-bandwidth chips.",
+  "c2m_core_counts": [
+    1,
+    2,
+    4,
+    8,
+    12,
+    16,
+    24
+  ],
+  "scenarios": [
+    {
+      "id": "q1",
+      "quadrant": "q1",
+      "level": "storage+rdma",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": [
+        {
+          "kind": "storage",
+          "mem_op": "write",
+          "bs": "8M",
+          "iodepth": 64
+        },
+        {
+          "kind": "rdma",
+          "msg_size": 2097152,
+          "qps": 16,
+          "streams": 2,
+          "mr_per_qp": true,
+          "mem_op": "write"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "quadrant": "q2",
+      "level": "storage+rdma",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": [
+        {
+          "kind": "storage",
+          "mem_op": "read",
+          "bs": "8M",
+          "iodepth": 64
+        },
+        {
+          "kind": "rdma",
+          "msg_size": 2097152,
+          "qps": 16,
+          "streams": 2,
+          "mr_per_qp": true,
+          "mem_op": "read"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "quadrant": "q3",
+      "level": "storage+rdma",
+      "c2m": {
+        "workload": "readwrite"
+      },
+      "p2m": [
+        {
+          "kind": "storage",
+          "mem_op": "write",
+          "bs": "8M",
+          "iodepth": 64
+        },
+        {
+          "kind": "rdma",
+          "msg_size": 2097152,
+          "qps": 16,
+          "streams": 2,
+          "mr_per_qp": true,
+          "mem_op": "write"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "quadrant": "q4",
+      "level": "storage+rdma",
+      "c2m": {
+        "workload": "readwrite"
+      },
+      "p2m": [
+        {
+          "kind": "storage",
+          "mem_op": "read",
+          "bs": "8M",
+          "iodepth": 64
+        },
+        {
+          "kind": "rdma",
+          "msg_size": 2097152,
+          "qps": 16,
+          "streams": 2,
+          "mr_per_qp": true,
+          "mem_op": "read"
+        }
+      ]
+    }
+  ]
+}

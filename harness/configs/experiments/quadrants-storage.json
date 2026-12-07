@@ -1,0 +1,22 @@
+{
+  "name": "quadrants-storage",
+  "description": "The paper's four quadrants (Fig. 3) with local NVMe as the P2M source. Quadrants 2 and 4 (P2M-Read) WRITE to the raw NVMe devices: they only run if the devices are listed in the platform's raw_write_ok_devices.",
+  "repetitions": 3,
+  "shuffle": true,
+  "seed": 1,
+  "timing": {"warmup_s": 10, "measure_s": 60, "cooldown_s": 10, "settle_s": 2, "rest_s": 5},
+  "counters": {"enabled": true, "slot_s": 5},
+  "c2m_core_counts": [1, 2, 3, 4, 5, 6],
+  "c2m_defaults": {"pattern": "seq", "buffer": "1G"},
+  "expect_system": {"governor": "performance", "boost": "off", "prefetch": "off"},
+  "scenarios": [
+    {"id": "q1", "c2m": {"workload": "read"},
+     "p2m": {"kind": "storage", "mem_op": "write", "bs": "8M", "iodepth": 64}},
+    {"id": "q2", "c2m": {"workload": "read"},
+     "p2m": {"kind": "storage", "mem_op": "read", "bs": "8M", "iodepth": 64}},
+    {"id": "q3", "c2m": {"workload": "readwrite"},
+     "p2m": {"kind": "storage", "mem_op": "write", "bs": "8M", "iodepth": 64}},
+    {"id": "q4", "c2m": {"workload": "readwrite"},
+     "p2m": {"kind": "storage", "mem_op": "read", "bs": "8M", "iodepth": 64}}
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "_comment": "CloudLab Utah m400 (HP Moonshot cartridge, APM X-Gene 1 ARMv8, 8 cores @ 2.4 GHz, no SMT, 64 GB DDR3-1600 (8 SO-DIMMs), 1 SATA M.2 boot flash only, dual-port ConnectX-3 10G (mlx4): port 1 = control net enp1s0, port 2 = experiment link enp1s0d1). Checked 2026-11-17: kernel 5.15 has no xgene_pmu (no memory-controller counters), no cpufreq driver, only the armv8_pmuv3 core PMU. Network-only P2M.",
+  "c2m_binary": "c2m/c2m",
+  "c2m_cpus": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "counter_constants": {
+    "core_hz": 2400000000.0
+  },
+  "counter_preset": "configs/counters/arm-xgene.json",
+  "mem_numa_node": 0,
+  "name": "m400-node1",
+  "nic": {
+    "gid_index": 3,
+    "ib_port": 2,
+    "iface": "enp1s0d1",
+    "local_ip": "10.10.1.2",
+    "rdma_device": "mlx4_0"
+  },
+  "numa_node": 0,
+  "nvme_devices": [],
+  "p2m_cpus": [
+    1,
+    2
+  ],
+  "prefetch_msr": null,
+  "probe_cpu": 3,
+  "raw_write_ok_devices": [],
+  "remote": {
+    "cpus": [
+      2,
+      3
+    ],
+    "ib_port": 2,
+    "probe_cpu": 4,
+    "rdma_device": "mlx4_0",
+    "ssh": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "node0"
+    ]
+  },
+  "vendor_class": "arm"
+}

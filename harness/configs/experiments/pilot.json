@@ -1,0 +1,16 @@
+{
+  "name": "pilot",
+  "description": "Short sanity run: quadrant 1 (C2M-Read + storage P2M-Write) at 1 and 4 C2M cores, one repetition. Use it to check that tools work, counters parse, and mem_read_GBps tracks C2M throughput before trusting a preset.",
+  "repetitions": 1,
+  "shuffle": false,
+  "timing": {"warmup_s": 5, "measure_s": 50, "cooldown_s": 5, "settle_s": 2, "rest_s": 3},
+  "counters": {"enabled": true, "slot_s": 5},
+  "c2m_core_counts": [1, 4],
+  "c2m_defaults": {"pattern": "seq", "buffer": "1G", "report_interval_s": 1},
+  "expect_system": {},
+  "scenarios": [
+    {"id": "q1",
+     "c2m": {"workload": "read"},
+     "p2m": {"kind": "storage", "mem_op": "write", "bs": "8M", "iodepth": 64}}
+  ]
+}

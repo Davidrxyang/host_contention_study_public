@@ -1,0 +1,26 @@
+{
+  "name": "arm-xgene",
+  "verified": true,
+  "notes": [
+    "APM X-Gene 1 (CloudLab m400). Core-event names verified on the node (see below); there are no memory-controller counters on the stock kernel.",
+    "Core events are ARMv8 PMUv3 common events (architected numbers: 0x13 mem_access, 0x17 l2d_cache_refill, 0x19 bus_access); bus_access is the core's traffic to the L3/memory side, not DRAM traffic.",
+    "Memory-controller traffic needs the X-Gene SoC PMU driver (drivers/perf/xgene_pmu.c: PMUs named mcb*/mc*/l3c*/iob*). If perf shows them after `modprobe xgene_pmu`, add an mc group (read/write command counts) and mem_read_GBps / mem_write_GBps here so check-counters works. Without it, results are throughput-only.",
+    "Checked on m400 2026-11-17 (Ubuntu 22.04, kernel 5.15, perf): cycles, instructions, l2d_cache_refill, bus_access and mem_access all exist and count. The kernel has no xgene_pmu, so there are no memory-controller counters: check-counters reports NO MEMORY COUNTERS and m400 results are throughput-only (plus core-side l2d_cache_refill as a rough C2M traffic proxy)."
+  ],
+  "groups": [
+    {
+      "name": "core",
+      "scope": "c2m_cpus",
+      "events": {
+        "cycles": "cycles",
+        "instructions": "instructions",
+        "l2_refill": "l2d_cache_refill",
+        "bus_access": "bus_access"
+      }
+    }
+  ],
+  "derived": {
+    "ipc": "instructions / cycles",
+    "l2_refill_GBps": "l2_refill * 64 / window_s / 1e9"
+  }
+}

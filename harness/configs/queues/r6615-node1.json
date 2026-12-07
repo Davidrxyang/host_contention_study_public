@@ -1,0 +1,9 @@
+{
+  "name": "r6615-node1",
+  "platform": "configs/platforms/r6615-node1.json",
+  "deadline": "2026-11-17T09:30:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/r6615",
+  "steps": [
+    {"spec": "configs/experiments/quadrants-storage-wide.json"}
+  ]
+}

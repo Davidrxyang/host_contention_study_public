@@ -1,0 +1,66 @@
+{
+  "_comment": "Example only. Real configs come from `hcs probe --out` (or `hcs remote ... bootstrap`) and must be reviewed field by field. See _fields for what each one means.",
+  "name": "c6525-node0-amd",
+  "vendor_class": "amd",
+  "numa_node": 0,
+  "mem_numa_node": 0,
+  "c2m_cpus": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "p2m_cpus": [
+    1,
+    2
+  ],
+  "probe_cpu": 3,
+  "nvme_devices": [
+    "/dev/nvme1n1"
+  ],
+  "raw_write_ok_devices": [],
+  "nic": {
+    "iface": "ens1f0np0",
+    "rdma_device": "mlx5_0",
+    "local_ip": "10.10.1.1"
+  },
+  "remote": {
+    "ssh": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "node1"
+    ],
+    "cpus": [
+      2,
+      3
+    ],
+    "probe_cpu": 4,
+    "rdma_device": "mlx5_0"
+  },
+  "c2m_binary": "c2m/c2m",
+  "counter_preset": "configs/counters/amd-zen2-zen3.json",
+  "counter_constants": {
+    "core_hz": 2800000000.0
+  },
+  "prefetch_msr": null,
+  "_fields": {
+    "numa_node / mem_numa_node": "NUMA node of the devices / node whose memory every load is bound to (numactl --membind). mem_numa_node \"all\" interleaves over every node (AMD NPS4 parts: whole-socket memory).",
+    "c2m_cpus / p2m_cpus / probe_cpu": "disjoint cores (one hardware thread per core) for C2M, P2M helper processes, and the latency probe",
+    "nvme_devices": "P2M storage targets, never the boot disk (a file path works on boot-disk-only nodes)",
+    "raw_write_ok_devices": "devices P2M-Read (fio writes) may overwrite; only blank, unmounted disks",
+    "nic": "iface + local_ip on the 10.10.1.x experiment link, rdma_device; optional ib_port / gid_index for multi-port NICs",
+    "remote": "how node0 reaches the traffic source (ssh argv), its load cpus and probe_cpu, rdma_device, optional ib_port",
+    "counter_preset / counter_constants": "perf preset file and constants its formulas use (core_hz, dclk_hz, cha_hz)",
+    "prefetch_msr": "{msr, disable, enable}: Intel 0x1a4 0xf/0x0; AMD Zen 3+ 0xc0000108 0x2f/0x0 (empirically confirmed on Zen 4); null = no control",
+    "boost_msr": "optional {msr, disable, enable} used when there is no cpufreq driver, e.g. AMD HWCR 0xc0010015 bit 25"
+  }
+}

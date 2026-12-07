@@ -1,0 +1,16 @@
+{
+  "name": "m400-node0-4k",
+  "platform": "configs/platforms/m400-node0.json",
+  "deadline": "2026-11-18T01:15:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/m400",
+  "_comment": "Appended behind the already-running m400-node0 queue (which still had tcp-receive-m400): waits for it, then runs the 4 KB RDMA variant.",
+  "steps": [
+    {
+      "wait_for_local_queue": "m400-node0",
+      "timeout_h": 8
+    },
+    {
+      "spec": "configs/experiments/quadrants-rdma-m400-4k.json"
+    }
+  ]
+}

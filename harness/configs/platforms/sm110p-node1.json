@@ -1,0 +1,69 @@
+{
+  "_comment": "CloudLab Wisconsin sm110p (Xeon Silver 4314, Ice Lake-SP, 16 cores, 1 socket, DDR4-2666 x8, 4x Samsung PM9A3 960 GB NVMe, ConnectX-6 DX 100G). The 4 NVMe drives were verified blank (no signature, no partitions) on 2026-11-15; sda is the boot disk.",
+  "c2m_binary": "c2m/c2m",
+  "c2m_cpus": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "counter_constants": {
+    "core_hz": 2400000000.0,
+    "dclk_hz": 1333000000.0
+  },
+  "counter_preset": "configs/counters/intel-icx-spr.json",
+  "mem_numa_node": 0,
+  "name": "sm110p-node1",
+  "nic": {
+    "iface": "ens2f0np0",
+    "local_ip": "10.10.1.2",
+    "rdma_device": "mlx5_0"
+  },
+  "numa_node": 0,
+  "nvme_devices": [
+    "/dev/nvme0n1",
+    "/dev/nvme1n1",
+    "/dev/nvme2n1",
+    "/dev/nvme3n1"
+  ],
+  "p2m_cpus": [
+    1,
+    2
+  ],
+  "prefetch_msr": {
+    "disable": "0xf",
+    "enable": "0x0",
+    "msr": "0x1a4",
+    "note": "MSR_MISC_FEATURE_CONTROL, valid on Intel server cores since Nehalem"
+  },
+  "probe_cpu": 3,
+  "raw_write_ok_devices": [
+    "/dev/nvme0n1",
+    "/dev/nvme1n1",
+    "/dev/nvme2n1",
+    "/dev/nvme3n1"
+  ],
+  "remote": {
+    "cpus": [
+      2,
+      3
+    ],
+    "probe_cpu": 4,
+    "rdma_device": "mlx5_0",
+    "ssh": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "node0"
+    ]
+  },
+  "vendor_class": "intel"
+}

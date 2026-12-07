@@ -1,0 +1,16 @@
+{
+  "plat": "sm110p",
+  "nodes": {
+    "node0": "<user>@<node0-host>",
+    "node1": "<user>@<node1-host>"
+  },
+  "until": "2026-11-16 03:50",
+  "knobs": [
+    "governor=performance",
+    "boost=off",
+    "prefetch=off",
+    "nic_irqs=p2m"
+  ],
+  "run_args": [],
+  "queue_args": []
+}

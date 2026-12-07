@@ -1,0 +1,45 @@
+{
+  "name": "pilot-gapbs",
+  "description": "~8 min check of the gapbs-pr C2M workload before gapbs-p2m: the graph loads inside the 20 s warmup, PageRank iterations are counted in the window (c2m-gapbs.log, RESULT line), and the 1- vs 24-core rates differ. Run on node0 after scripts/setup_gapbs.sh --yes.",
+  "repetitions": 1,
+  "shuffle": false,
+  "seed": 0,
+  "timing": {
+    "warmup_s": 20,
+    "measure_s": 40,
+    "cooldown_s": 5,
+    "settle_s": 2,
+    "rest_s": 3
+  },
+  "counters": {
+    "enabled": true,
+    "slot_s": 5
+  },
+  "c2m_defaults": {
+    "workload": "gapbs-pr",
+    "graph_label": "u25",
+    "graph": "apps/graphs/u25.sg",
+    "gapbs_bin": "apps/gapbs/pr"
+  },
+  "expect_system": {},
+  "c2m_core_counts": [
+    1,
+    24
+  ],
+  "scenarios": [
+    {
+      "id": "gapbs-fio",
+      "quadrant": "app-p2mwrite",
+      "level": "storage",
+      "c2m": {
+        "workload": "gapbs-pr"
+      },
+      "p2m": {
+        "kind": "storage",
+        "mem_op": "write",
+        "bs": "8M",
+        "iodepth": 64
+      }
+    }
+  ]
+}

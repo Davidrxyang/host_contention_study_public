@@ -1,0 +1,12 @@
+{
+  "name": "r6615-node0",
+  "platform": "configs/platforms/r6615-node0.json",
+  "deadline": "2026-11-17T09:30:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/r6615",
+  "steps": [
+    {"spec": "configs/experiments/quadrants-storage.json"},
+    {"wait_for_remote_queue": "r6615-node1", "timeout_h": 7},
+    {"spec": "configs/experiments/tcp-receive.json"},
+    {"spec": "configs/experiments/quadrants-rdma.json"}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "pilot-quadrants",
+  "description": "Shakeout of all four quadrants at 1 and 4 C2M cores, one repetition, short windows (~10 min). Exercises the P2M-Read path and the expect_system check. On a platform whose storage target is a file this is safe; on raw devices quadrants 2 and 4 write to the device.",
+  "repetitions": 1,
+  "shuffle": false,
+  "timing": {"warmup_s": 5, "measure_s": 30, "cooldown_s": 5, "settle_s": 2, "rest_s": 3},
+  "counters": {"enabled": true, "slot_s": 5},
+  "c2m_core_counts": [1, 4],
+  "c2m_defaults": {"pattern": "seq", "buffer": "1G"},
+  "expect_system": {"governor": "performance", "boost": "off", "prefetch": "off"},
+  "scenarios": [
+    {"id": "q1", "c2m": {"workload": "read"},
+     "p2m": {"kind": "storage", "mem_op": "write", "bs": "8M", "iodepth": 64}},
+    {"id": "q2", "c2m": {"workload": "read"},
+     "p2m": {"kind": "storage", "mem_op": "read", "bs": "8M", "iodepth": 64}},
+    {"id": "q3", "c2m": {"workload": "readwrite"},
+     "p2m": {"kind": "storage", "mem_op": "write", "bs": "8M", "iodepth": 64}},
+    {"id": "q4", "c2m": {"workload": "readwrite"},
+     "p2m": {"kind": "storage", "mem_op": "read", "bs": "8M", "iodepth": 64}}
+  ]
+}

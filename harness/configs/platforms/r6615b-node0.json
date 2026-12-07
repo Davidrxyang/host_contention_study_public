@@ -1,0 +1,84 @@
+{
+  "_comment": "CloudLab Clemson r6615 (AMD EPYC 9354P, Zen 4 Genoa, 32 cores, SMT on, 1 socket in NPS4 = 4 NUMA nodes of 8 cores / 3 channels each, 12x DDR5-4800, 1 free Dell CD8 800 GB NVMe (numa 2; the other drive is the boot disk), ConnectX 100G enp195s0np0 (numa 1)). VARIANT r6615b: memory bound to NUMA node 1 (3 of 12 DDR5 channels; the 100G NIC's node) so RDMA plus storage reach ~14-20%% of memory bandwidth. Checked at bootstrap 2026-11-18 (clnode378): boot disk nvme0n1, nvme1n1 blank (no signatures, first 16 MB zero) so raw writes allowed; HWCR 0xc9006011 and PrefetchControl 0 on all 64 threads; 100G NIC enp195s0np0 / mlx5_0 on numa 1, RoCE v2 GID 3 = 10.10.1.1.",
+  "boost_msr": {
+    "disable": "0xcb006011",
+    "enable": "0xc9006011",
+    "msr": "0xc0010015",
+    "note": "HWCR (MSRC001_0015); bit 25 CpbDis=1 disables Core Performance Boost. Values are this node's HWCR (0xc9006011 on all 64 threads, 2026-11-16) with bit 25 set/clear."
+  },
+  "c2m_binary": "c2m/c2m",
+  "c2m_cpus": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "counter_constants": {
+    "core_hz": 3250000000.0
+  },
+  "counter_preset": "configs/counters/amd-zen4.json",
+  "mem_numa_node": 1,
+  "name": "r6615b-node0",
+  "nic": {
+    "iface": "enp195s0np0",
+    "local_ip": "10.10.1.1",
+    "rdma_device": "mlx5_0"
+  },
+  "numa_node": 1,
+  "nvme_devices": [
+    "/dev/nvme1n1"
+  ],
+  "p2m_cpus": [
+    1,
+    2
+  ],
+  "prefetch_msr": {
+    "disable": "0x2f",
+    "enable": "0x0",
+    "msr": "0xc0000108",
+    "note": "AMD PrefetchControl MSRC000_0108; bits, 1 = disabled: 0 L1Stream, 1 L1Stride, 2 L1Region, 3 L2Stream, 5 L2UpDown. Verified on r6615 2026-11-16 (reads 0 on all 64 threads at boot; 0x2f applies)."
+  },
+  "probe_cpu": 3,
+  "raw_write_ok_devices": [
+    "/dev/nvme1n1"
+  ],
+  "remote": {
+    "cpus": [
+      2,
+      3
+    ],
+    "probe_cpu": 4,
+    "rdma_device": "mlx5_0",
+    "ssh": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "node1"
+    ]
+  },
+  "vendor_class": "amd"
+}

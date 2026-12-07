@@ -1,0 +1,135 @@
+{
+  "name": "pilot-sweep",
+  "description": "~25 min check of the sweep features before a sweep campaign: (1) fio rate levels and device counts give distinct P2M rates, (2) perftest's SW rate limiter hits 25/50 Gb/s for both ib_write_bw and ib_read_bw, (3) with per-QP 2 MB buffers the P2M-only RDMA runs show memory traffic ~= NIC rate in check-counters (i.e. DDIO no longer hides it), (4) storage+RDMA together add up. Read the P2M-only rows of `hcs analyze` and `hcs check-counters`.",
+  "repetitions": 1,
+  "shuffle": false,
+  "seed": 0,
+  "timing": {
+    "warmup_s": 5,
+    "measure_s": 30,
+    "cooldown_s": 5,
+    "settle_s": 2,
+    "rest_s": 3
+  },
+  "counters": {
+    "enabled": true,
+    "slot_s": 5
+  },
+  "c2m_core_counts": [
+    1,
+    4
+  ],
+  "c2m_defaults": {
+    "pattern": "seq",
+    "buffer": "1G"
+  },
+  "expect_system": {},
+  "scenarios": [
+    {
+      "id": "q1s",
+      "quadrant": "q1",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "storage",
+        "mem_op": "write",
+        "bs": "8M",
+        "iodepth": 64
+      },
+      "p2m_levels": [
+        {
+          "label": "d1",
+          "set": {
+            "devices": 1
+          }
+        },
+        {
+          "label": "r2",
+          "set": {
+            "devices": 1,
+            "rate_MBps": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "q1r",
+      "quadrant": "q1",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "rdma",
+        "msg_size": 2097152,
+        "qps": 16,
+        "streams": 2,
+        "mr_per_qp": true,
+        "mem_op": "write"
+      },
+      "p2m_levels": [
+        {
+          "label": "g25",
+          "set": {
+            "rate_gbps": 25
+          }
+        },
+        {
+          "label": "max",
+          "set": {}
+        }
+      ]
+    },
+    {
+      "id": "q2r",
+      "quadrant": "q2",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "rdma",
+        "msg_size": 2097152,
+        "qps": 16,
+        "streams": 2,
+        "mr_per_qp": true,
+        "mem_op": "read"
+      },
+      "p2m_levels": [
+        {
+          "label": "g25",
+          "set": {
+            "rate_gbps": 25
+          }
+        },
+        {
+          "label": "max",
+          "set": {}
+        }
+      ]
+    },
+    {
+      "id": "q1b",
+      "quadrant": "q1",
+      "level": "storage+rdma",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": [
+        {
+          "kind": "storage",
+          "mem_op": "write",
+          "bs": "8M",
+          "iodepth": 64
+        },
+        {
+          "kind": "rdma",
+          "msg_size": 2097152,
+          "qps": 16,
+          "streams": 2,
+          "mr_per_qp": true,
+          "mem_op": "write"
+        }
+      ]
+    }
+  ]
+}

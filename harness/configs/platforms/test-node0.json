@@ -1,0 +1,57 @@
+{
+  "_comment": "CloudLab Utah c6525-25g (AMD EPYC 7302P, Zen 2, 1 socket) used for the 2026-11-13 pipeline test. /dev/sdb is a blank 480 GB SATA SSD (not the boot disk) used as the raw storage target; P2M-Read overwrites it.",
+  "c2m_binary": "c2m/c2m",
+  "c2m_cpus": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "counter_constants": {
+    "core_hz": 3000000000.0
+  },
+  "counter_preset": "configs/counters/amd-zen2-zen3.json",
+  "mem_numa_node": 0,
+  "name": "test-node0",
+  "nic": {
+    "iface": "enp65s0f0np0",
+    "local_ip": "10.10.1.1",
+    "rdma_device": "mlx5_2"
+  },
+  "numa_node": 0,
+  "nvme_devices": [
+    "/dev/sdb"
+  ],
+  "p2m_cpus": [
+    1,
+    2
+  ],
+  "prefetch_msr": null,
+  "probe_cpu": 3,
+  "raw_write_ok_devices": [
+    "/dev/sdb"
+  ],
+  "remote": {
+    "cpus": [
+      2,
+      3
+    ],
+    "probe_cpu": 4,
+    "rdma_device": "mlx5_2",
+    "ssh": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "node1"
+    ]
+  },
+  "vendor_class": "amd"
+}

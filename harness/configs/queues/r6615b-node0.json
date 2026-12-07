@@ -1,0 +1,15 @@
+{
+  "name": "r6615b-node0",
+  "platform": "configs/platforms/r6615b-node0.json",
+  "deadline": "2026-11-18T18:40:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/r6615b",
+  "_comment": "Priority order for a ~9 h window: highest P2M share first, then the trimmed RDMA sweep.",
+  "steps": [
+    {
+      "spec": "configs/experiments/sweep-p2m-max.json"
+    },
+    {
+      "spec": "configs/experiments/sweep-rdma-lite.json"
+    }
+  ]
+}

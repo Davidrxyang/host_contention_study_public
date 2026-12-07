@@ -1,0 +1,56 @@
+{
+  "_comment": "CloudLab Utah m510 (HP Moonshot cartridge, Intel Xeon D-1548 Broadwell-DE, 8 cores / 16 threads, 1 socket, 64 GB DDR4 (4 DIMMs) at 2400 MT/s on 2 channels (38.4 GB/s peak) (~29 GB/s C2M peak in the 2026-11-11 shakeout), 1 NVMe = boot disk, dual-port ConnectX-3 10G (mlx4; port 1 control net, port 2 = experiment link, as on m400 - CHECK at bootstrap)). Storage P2M uses a file on the root filesystem (no free drive), as in the shakeout: P2M-Write 2.7 GB/s, P2M-Read 1.1 GB/s. Checked at bootstrap 2026-11-18 (node0 ms0837, node1 ms0815): experiment link eno1d1 = mlx4_0 port 2, RoCE v2 GID 3 = 10.10.1.2; root fs 56 GB free (fio file 16 GB); MSR 0x1a4 readable (0 = prefetchers on); uncore_imc_0..3 present, no cha/irp PMUs, so preset intel-bdx.",
+  "name": "m510-node1",
+  "vendor_class": "intel",
+  "numa_node": 0,
+  "mem_numa_node": 0,
+  "c2m_cpus": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "p2m_cpus": [
+    1,
+    2
+  ],
+  "probe_cpu": 3,
+  "nvme_devices": [
+    "/users/<user>/hcs-fio.dat"
+  ],
+  "raw_write_ok_devices": [],
+  "nic": {
+    "iface": "eno1d1",
+    "local_ip": "10.10.1.2",
+    "rdma_device": "mlx4_0",
+    "ib_port": 2,
+    "gid_index": 3
+  },
+  "remote": {
+    "ssh": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "node0"
+    ],
+    "cpus": [
+      2,
+      3
+    ],
+    "probe_cpu": 4,
+    "rdma_device": "mlx4_0",
+    "ib_port": 2
+  },
+  "c2m_binary": "c2m/c2m",
+  "counter_preset": "configs/counters/intel-bdx.json",
+  "counter_constants": {
+    "core_hz": 2000000000.0,
+    "dclk_hz": 1200000000.0
+  },
+  "prefetch_msr": {
+    "msr": "0x1a4",
+    "disable": "0xf",
+    "enable": "0x0",
+    "note": "MSR_MISC_FEATURE_CONTROL, valid on Intel server cores since Nehalem"
+  }
+}

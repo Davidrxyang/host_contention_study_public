@@ -1,0 +1,67 @@
+{
+  "name": "tcp-receive-m400",
+  "description": "ARM (m400) version of tcp-receive: 10G TCP receive + sockperf probe against 1-4 C2M cores, 5 repetitions. NOT USED in the m400 queues after the 2026-11-17 pilot: 10G TCP receive is CPU-bound on X-Gene (0.82 GB/s alone, 1291 retransmits, a stream stalled under 4-core C2M) and sockperf 3.7 aborts (\"_seqN > m_maxSequenceNo\"); the old queue copy ran it once anyway.",
+  "repetitions": 5,
+  "shuffle": true,
+  "seed": 4,
+  "timing": {
+    "warmup_s": 10,
+    "measure_s": 60,
+    "cooldown_s": 10,
+    "settle_s": 2,
+    "rest_s": 5
+  },
+  "counters": {
+    "enabled": true,
+    "slot_s": 5
+  },
+  "c2m_core_counts": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "c2m_defaults": {
+    "pattern": "seq",
+    "buffer": "1G"
+  },
+  "expect_system": {
+    "nic_irqs": "p2m"
+  },
+  "scenarios": [
+    {
+      "id": "tcp-rx-c2mread",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "tcp",
+        "mem_op": "write",
+        "streams": 2,
+        "parallel": 4
+      },
+      "probe": {
+        "name": "sockperf",
+        "msg_size": 64,
+        "mps": 10000
+      }
+    },
+    {
+      "id": "tcp-rx-c2mrw",
+      "c2m": {
+        "workload": "readwrite"
+      },
+      "p2m": {
+        "kind": "tcp",
+        "mem_op": "write",
+        "streams": 2,
+        "parallel": 4
+      },
+      "probe": {
+        "name": "sockperf",
+        "msg_size": 64,
+        "mps": 10000
+      }
+    }
+  ]
+}

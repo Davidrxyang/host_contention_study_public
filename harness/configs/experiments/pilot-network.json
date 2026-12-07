@@ -1,0 +1,20 @@
+{
+  "name": "pilot-network",
+  "description": "Short 2-node shakeout of the network path: TCP receive with the sockperf latency probe, and RDMA write/read into this node, at 1 and 4 C2M cores, one repetition (~10 min). Needs remote.ssh working without your agent (scripts/setup_node_ssh.sh).",
+  "repetitions": 1,
+  "shuffle": false,
+  "timing": {"warmup_s": 5, "measure_s": 30, "cooldown_s": 5, "settle_s": 2, "rest_s": 3},
+  "counters": {"enabled": true, "slot_s": 5},
+  "c2m_core_counts": [1, 4],
+  "c2m_defaults": {"pattern": "seq", "buffer": "1G"},
+  "expect_system": {},
+  "scenarios": [
+    {"id": "tcp-rx", "c2m": {"workload": "read"},
+     "p2m": {"kind": "tcp", "mem_op": "write", "streams": 2, "parallel": 4},
+     "probe": {"name": "sockperf", "msg_size": 64, "mps": 10000}},
+    {"id": "rdma-w", "c2m": {"workload": "read"},
+     "p2m": {"kind": "rdma", "mem_op": "write", "msg_size": 65536, "qps": 4, "streams": 2}},
+    {"id": "rdma-r", "c2m": {"workload": "read"},
+     "p2m": {"kind": "rdma", "mem_op": "read", "msg_size": 65536, "qps": 4, "streams": 2}}
+  ]
+}

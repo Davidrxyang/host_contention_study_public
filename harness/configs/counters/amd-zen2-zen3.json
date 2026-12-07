@@ -1,0 +1,48 @@
+{
+  "name": "amd-zen2-zen3",
+  "verified": true,
+  "notes": [
+    "AMD Zen 2 / Zen 3 EPYC (Rome, Milan). Needs the amd_uncore module (scripts/setup_node.sh loads it).",
+    "VERIFIED on c6525-25g (EPYC 7302P, Zen 2, kernel/perf 6.8) on 2026-11-13: dram_channel_data_controller_N is reported as raw counts of 64-byte transfers (no unit), hence '* 64'. Summed over all 8 channels it matched C2M + P2M throughput within ~1% (18.6 vs 18.5 GB/s).",
+    "dram_channel_data_controller_N counts read+write together on these parts, so read and write bandwidth cannot be separated. Total memory bandwidth = mem_rw_GBps_ch0_3 + mem_rw_GBps_ch4_7 (two groups because amd_df has 4 counters).",
+    "With NPS1 all 8 controllers belong to the socket. With NPS2/NPS4 restrict the sum to the controllers of your NUMA node.",
+    "Demand-fill event names differ: Zen 2 uses ls_refills_from_sys.ls_mabresp_lcl_dram, Zen 3 uses ls_dmnd_fills_from_sys.mem_io_local. This preset uses the Zen 2 name; on Zen 3 swap it in the 'fills' group.",
+    "Zen 2/3 expose no L1 miss-buffer occupancy event, so C2M domain latency is not available from this preset."
+  ],
+  "groups": [
+    {
+      "name": "df_dram_0_3",
+      "scope": "system",
+      "events": {
+        "dram0": "dram_channel_data_controller_0",
+        "dram1": "dram_channel_data_controller_1",
+        "dram2": "dram_channel_data_controller_2",
+        "dram3": "dram_channel_data_controller_3"
+      }
+    },
+    {
+      "name": "df_dram_4_7",
+      "scope": "system",
+      "events": {
+        "dram4": "dram_channel_data_controller_4",
+        "dram5": "dram_channel_data_controller_5",
+        "dram6": "dram_channel_data_controller_6",
+        "dram7": "dram_channel_data_controller_7"
+      }
+    },
+    {
+      "name": "fills",
+      "scope": "c2m_cpus",
+      "events": {
+        "fills_dram_local": "ls_refills_from_sys.ls_mabresp_lcl_dram",
+        "cycles": "cycles",
+        "instructions": "instructions"
+      }
+    }
+  ],
+  "derived": {
+    "mem_rw_GBps_ch0_3": "(dram0 + dram1 + dram2 + dram3) * 64 / window_s / 1e9",
+    "mem_rw_GBps_ch4_7": "(dram4 + dram5 + dram6 + dram7) * 64 / window_s / 1e9",
+    "c2m_dram_fill_GBps": "fills_dram_local * 64 / window_s / 1e9"
+  }
+}

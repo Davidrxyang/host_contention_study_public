@@ -1,0 +1,15 @@
+{
+  "name": "m400-node0",
+  "platform": "configs/platforms/m400-node0.json",
+  "deadline": "2026-11-18T01:15:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/m400",
+  "_comment": "Network-only (no free local drive on m400). RDMA only: in the 2026-11-17 pilot, 10G TCP receive was CPU-bound on the X-Gene cores (0.82 GB/s alone with 1291 retransmits, one stream stalled under 4-core C2M load) and sockperf 3.7 aborted (\"_seqN > m_maxSequenceNo\"), so tcp-receive-m400 is not queued. NOTE: the copy that ran on 2026-11-17 was pushed before this edit and still had tcp-receive-m400 as step 2; the 4 KB variant was appended via m400-node0-4k.json.",
+  "steps": [
+    {
+      "spec": "configs/experiments/quadrants-rdma-m400.json"
+    },
+    {
+      "spec": "configs/experiments/quadrants-rdma-m400-4k.json"
+    }
+  ]
+}

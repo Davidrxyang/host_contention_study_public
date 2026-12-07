@@ -1,0 +1,102 @@
+{
+  "name": "gapbs-p2m",
+  "description": "Real-application C2M (paper Sec. 2.1): GAPBS PageRank on the paper's graph (-u 25: uniform random, 2^25 nodes, degree 16, ~5 GB), one multi-threaded process over the run's C2M cores, next to (a) storage reads only (the paper's FIO setup: P2M-Write, 8 MB sequential), (b) every drive + RDMA writes at full rate (P2M-Write max) and (c) storage writes + RDMA reads (P2M-Read max). C2M rate = PageRank iterations/s in the measure window, reported as MTEPS; slowdown = isolated / colocated rate (= the paper's execution-time ratio). Needs scripts/setup_gapbs.sh --yes on the node first. measure_s 90 (2026-11-25 pilot: ~7.3 s per PageRank iteration at 1 core, so 60 s held only ~8).",
+  "repetitions": 3,
+  "shuffle": true,
+  "seed": 31,
+  "timing": {
+    "warmup_s": 20,
+    "measure_s": 90,
+    "cooldown_s": 10,
+    "settle_s": 2,
+    "rest_s": 5
+  },
+  "counters": {
+    "enabled": true,
+    "slot_s": 5
+  },
+  "c2m_defaults": {
+    "workload": "gapbs-pr",
+    "graph_label": "u25",
+    "graph": "apps/graphs/u25.sg",
+    "gapbs_bin": "apps/gapbs/pr"
+  },
+  "expect_system": {
+    "governor": "performance",
+    "boost": "off",
+    "prefetch": "off"
+  },
+  "c2m_core_counts": [
+    1,
+    2,
+    4,
+    8,
+    12,
+    16,
+    24
+  ],
+  "scenarios": [
+    {
+      "id": "gapbs-fio",
+      "quadrant": "app-p2mwrite",
+      "level": "storage",
+      "c2m": {
+        "workload": "gapbs-pr"
+      },
+      "p2m": {
+        "kind": "storage",
+        "mem_op": "write",
+        "bs": "8M",
+        "iodepth": 64
+      }
+    },
+    {
+      "id": "gapbs-w-max",
+      "quadrant": "app-p2mwrite",
+      "level": "storage+rdma",
+      "c2m": {
+        "workload": "gapbs-pr"
+      },
+      "p2m": [
+        {
+          "kind": "storage",
+          "mem_op": "write",
+          "bs": "8M",
+          "iodepth": 64
+        },
+        {
+          "kind": "rdma",
+          "msg_size": 2097152,
+          "qps": 16,
+          "streams": 2,
+          "mr_per_qp": true,
+          "mem_op": "write"
+        }
+      ]
+    },
+    {
+      "id": "gapbs-r-max",
+      "quadrant": "app-p2mread",
+      "level": "storage+rdma",
+      "c2m": {
+        "workload": "gapbs-pr"
+      },
+      "p2m": [
+        {
+          "kind": "storage",
+          "mem_op": "read",
+          "bs": "8M",
+          "iodepth": 64
+        },
+        {
+          "kind": "rdma",
+          "msg_size": 2097152,
+          "qps": 16,
+          "streams": 2,
+          "mr_per_qp": true,
+          "mem_op": "read"
+        }
+      ]
+    }
+  ]
+}

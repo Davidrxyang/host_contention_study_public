@@ -1,0 +1,70 @@
+{
+  "name": "intel-skx-clx",
+  "verified": false,
+  "notes": [
+    "Intel Skylake-SP / Cascade Lake-SP (Xeon Scalable gen 1-2).",
+    "Raw encodings are copied from the baseline repo (mio/app.py in https://github.com/host-architecture/understanding-the-host-network), which the authors validated on Cascade Lake; they are passed to perf as raw config= terms so no perf event JSON is needed. PCM's config2 (CHA FILTER1) maps to bits 32-63 of perf's config1 on SKX/CLX, e.g. 0x40433 -> config1=0x4043300000000 (opcode 0x202 = DRd).",
+    "Uncore events are summed over all PMU instances (all IMC channels / all CHAs / all IRPs on all sockets). Pin to one socket by running on a 1-socket node or by using only the socket's PMUs.",
+    "Set counter_constants in the platform config: dclk_hz (memory controller clock), core_hz (fixed core clock with boost off), cha_hz (uncore clock).",
+    "Mark verified=true after the pilot shows mem_read_GBps tracking the C2M-Read throughput."
+  ],
+  "groups": [
+    {"name": "imc_bw", "scope": "system", "events": {
+      "cas_rd": "uncore_imc/event=0x04,umask=0x03/",
+      "cas_wr": "uncore_imc/event=0x04,umask=0x0c/",
+      "dclk": "uncore_imc/clockticks/"}},
+    {"name": "imc_rpq", "scope": "system", "events": {
+      "rpq_occ": "uncore_imc/config=0x400080/",
+      "rpq_ins": "uncore_imc/event=0x10/",
+      "rpq_dclk": "uncore_imc/clockticks/"}},
+    {"name": "imc_wpq", "scope": "system", "events": {
+      "wpq_occ": "uncore_imc/config=0x400081/",
+      "wpq_ins": "uncore_imc/event=0x20/",
+      "wpq_gte34": "uncore_imc/config=0x22400081/",
+      "wpq_dclk": "uncore_imc/clockticks/"}},
+    {"name": "imc_dram", "scope": "system", "events": {
+      "acts_read": "uncore_imc/config=0x400101/",
+      "acts_byp": "uncore_imc/config=0x400801/",
+      "acts_write": "uncore_imc/config=0x400201/",
+      "pre_miss": "uncore_imc/config=0x400102/"}},
+    {"name": "imc_modes", "scope": "system", "events": {
+      "wmm_to_rmm": "uncore_imc/config=0x4007c0/",
+      "wmm_cycles": "uncore_imc/config=0x400207/",
+      "wpq_full_cycles": "uncore_imc/config=0x400022/",
+      "modes_dclk": "uncore_imc/clockticks/"}},
+    {"name": "lfb", "scope": "c2m_cpus", "events": {
+      "l1_pend": "cpu/config=0x430148/",
+      "l1_pend_cycles": "cpu/config=0x1430148/",
+      "l1_miss": "cpu/config=0x4308d1/",
+      "lfb_full": "cpu/config=0x430248/"}},
+    {"name": "irp", "scope": "system", "events": {
+      "irp_wr_occ": "uncore_irp/config=0x40040f/",
+      "irp_wr_ins": "uncore_irp/config=0x401810/",
+      "irp_clk": "uncore_irp/config=0x400001/"}},
+    {"name": "cha_drd", "scope": "system", "events": {
+      "drd_occ": "uncore_cha/config=0x402136,config1=0x4043300000000/",
+      "drd_ins": "uncore_cha/config=0x402135,config1=0x4043300000000/",
+      "cha_clk": "uncore_cha/config=0x400000/"}},
+    {"name": "cha_io_wr", "scope": "system", "events": {
+      "itom_occ": "uncore_cha/config=0x403436,config1=0x4903300000000/",
+      "itom_ins": "uncore_cha/config=0x403435,config1=0x4903300000000/",
+      "cha_write_no_credits": "uncore_cha/config=0x40035a/"}}
+  ],
+  "derived": {
+    "mem_read_GBps": "cas_rd * 64 / window_s / 1e9",
+    "mem_write_GBps": "cas_wr * 64 / window_s / 1e9",
+    "rpq_occupancy": "rpq_occ / rpq_dclk",
+    "wpq_occupancy": "wpq_occ / wpq_dclk",
+    "mc_read_queue_ns": "rpq_occ / rpq_ins / dclk_hz * 1e9",
+    "wpq_full_frac_gte34": "wpq_gte34 / wpq_dclk",
+    "row_miss_ratio_read": "(acts_read + acts_byp) / max(1, acts_read + acts_byp + acts_write)",
+    "rw_switches_per_s": "wmm_to_rmm / window_s",
+    "lfb_occupancy_per_core": "l1_pend / l1_pend_cycles",
+    "c2m_read_latency_ns": "l1_pend / l1_miss / core_hz * 1e9",
+    "lfb_full_frac": "lfb_full / l1_pend_cycles",
+    "iio_write_occupancy": "irp_wr_occ / irp_clk",
+    "p2m_write_latency_ns": "irp_wr_occ / irp_wr_ins / cha_hz * 1e9",
+    "cha_drd_latency_ns": "drd_occ / drd_ins / cha_hz * 1e9",
+    "cha_io_write_latency_ns": "itom_occ / itom_ins / cha_hz * 1e9"
+  }
+}

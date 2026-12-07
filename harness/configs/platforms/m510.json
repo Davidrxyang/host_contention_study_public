@@ -1,0 +1,19 @@
+{
+  "_comment": "CloudLab Utah m510 (Xeon D-1548, 8 cores, 1 socket). Shakeout platform only: its single NVMe is the boot disk, so storage P2M uses a file on the root partition (in the home dir: root cannot open user files in sticky /var/tmp for writing). eno1 is the control network; there is no experiment link with nodes=1.",
+  "name": "m510",
+  "vendor_class": "intel",
+  "numa_node": 0,
+  "mem_numa_node": 0,
+  "c2m_cpus": [4, 5, 6, 7],
+  "p2m_cpus": [1, 2],
+  "probe_cpu": 3,
+  "nvme_devices": ["/users/<user>/hcs-fio.dat"],
+  "raw_write_ok_devices": [],
+  "nic": {"iface": "eno1", "local_ip": "128.110.217.134", "rdma_device": "mlx4_0"},
+  "remote": {"ssh": ["ssh", "-o", "BatchMode=yes", "node1"], "cpus": [2, 3], "probe_cpu": 4},
+  "c2m_binary": "c2m/c2m",
+  "counter_preset": "configs/counters/generic.json",
+  "counter_constants": {},
+  "prefetch_msr": {"msr": "0x1a4", "disable": "0xf", "enable": "0x0",
+                   "note": "MSR_MISC_FEATURE_CONTROL, valid on Intel server cores since Nehalem"}
+}

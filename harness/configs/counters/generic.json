@@ -1,0 +1,18 @@
+{
+  "name": "generic",
+  "verified": true,
+  "notes": [
+    "Portable core events only (any vendor, including ARM). Gives no memory-controller view; use it when no vendor preset works yet.",
+    "On ARM Neoverse you can add common PMU events such as mem_access, ll_cache_miss_rd and bus_access, and the CMN mesh PMU (arm_cmn_*) for memory traffic."
+  ],
+  "groups": [
+    {"name": "core", "scope": "c2m_cpus", "events": {
+      "cycles": "cycles",
+      "instructions": "instructions",
+      "cache_misses": "cache-misses"}}
+  ],
+  "derived": {
+    "ipc": "instructions / cycles",
+    "llc_miss_GBps_estimate": "cache_misses * 64 / window_s / 1e9"
+  }
+}

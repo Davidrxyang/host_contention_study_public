@@ -1,0 +1,85 @@
+{
+  "name": "quadrants-rdma-m400-4k",
+  "description": "ARM (CloudLab m400, APM X-Gene, 8 cores) version of quadrants-rdma: the only local drive is the boot disk, so the NIC (ConnectX-3 10G, RoCE) is the P2M device. 4 C2M cores at most (cpu0 OS, 1-2 P2M, 3 probe), 5 repetitions since the window is long. Variant: 4 KB RDMA messages instead of 64 KB (same 10G line rate, ~16x more operations and smaller DMA bursts).",
+  "repetitions": 5,
+  "shuffle": true,
+  "seed": 4,
+  "timing": {
+    "warmup_s": 10,
+    "measure_s": 60,
+    "cooldown_s": 10,
+    "settle_s": 2,
+    "rest_s": 5
+  },
+  "counters": {
+    "enabled": true,
+    "slot_s": 5
+  },
+  "c2m_core_counts": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "c2m_defaults": {
+    "pattern": "seq",
+    "buffer": "1G"
+  },
+  "expect_system": {
+    "nic_irqs": "p2m"
+  },
+  "scenarios": [
+    {
+      "id": "q1",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "rdma",
+        "mem_op": "write",
+        "msg_size": 4096,
+        "qps": 4,
+        "streams": 2
+      }
+    },
+    {
+      "id": "q2",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "rdma",
+        "mem_op": "read",
+        "msg_size": 4096,
+        "qps": 4,
+        "streams": 2
+      }
+    },
+    {
+      "id": "q3",
+      "c2m": {
+        "workload": "readwrite"
+      },
+      "p2m": {
+        "kind": "rdma",
+        "mem_op": "write",
+        "msg_size": 4096,
+        "qps": 4,
+        "streams": 2
+      }
+    },
+    {
+      "id": "q4",
+      "c2m": {
+        "workload": "readwrite"
+      },
+      "p2m": {
+        "kind": "rdma",
+        "mem_op": "read",
+        "msg_size": 4096,
+        "qps": 4,
+        "streams": 2
+      }
+    }
+  ]
+}

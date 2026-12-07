@@ -1,0 +1,18 @@
+{
+  "name": "r6615c-node0",
+  "platform": "configs/platforms/r6615c-node0.json",
+  "deadline": "2026-11-26T01:30:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/r6615c",
+  "_comment": "Experiment expires 2026-11-26 02:06. Launch ~11:45 after the full pilot set. Order by priority: sweep-p2m-max-fine (186 runs, ~4.4 h, AMD 3-channel red-regime replication), gapbs-p2m (93, ~2.5 h, real-app C2M), sweep-rdma-lite (144, ~3.6 h, RDMA-only replication). Expected end ~22:15; deadline 01:30. Needs scripts/setup_gapbs.sh --yes on node0 first.",
+  "steps": [
+    {
+      "spec": "configs/experiments/sweep-p2m-max-fine.json"
+    },
+    {
+      "spec": "configs/experiments/gapbs-p2m.json"
+    },
+    {
+      "spec": "configs/experiments/sweep-rdma-lite.json"
+    }
+  ]
+}

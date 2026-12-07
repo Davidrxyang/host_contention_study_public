@@ -1,0 +1,19 @@
+{
+  "deadline": "2026-11-20T11:30:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/sm220u",
+  "name": "sm220u-node0",
+  "platform": "configs/platforms/sm220u-node0.json",
+  "_comment": "Network sweeps need node1 idle (it is the RDMA client), so wait for node1's storage sweep first.",
+  "steps": [
+    {
+      "wait_for_remote_queue": "sm220u-node1",
+      "timeout_h": 11
+    },
+    {
+      "spec": "configs/experiments/sweep-rdma.json"
+    },
+    {
+      "spec": "configs/experiments/sweep-p2m-max.json"
+    }
+  ]
+}

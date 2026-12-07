@@ -1,0 +1,12 @@
+{
+  "name": "sm110p-node0",
+  "platform": "configs/platforms/sm110p-node0.json",
+  "deadline": "2026-11-16T03:30:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/sm110p",
+  "steps": [
+    {"spec": "configs/experiments/quadrants-storage.json"},
+    {"wait_for_remote_queue": "sm110p-node1", "timeout_h": 6},
+    {"spec": "configs/experiments/tcp-receive.json"},
+    {"spec": "configs/experiments/quadrants-rdma.json"}
+  ]
+}

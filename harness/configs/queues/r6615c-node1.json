@@ -1,0 +1,8 @@
+{
+  "name": "r6615c-node1",
+  "platform": "configs/platforms/r6615c-node1.json",
+  "deadline": "2026-11-26T01:30:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/r6615c",
+  "_comment": "node1 is only the RDMA client; C2M load here would slow the P2M source.",
+  "steps": []
+}

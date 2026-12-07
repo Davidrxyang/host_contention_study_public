@@ -1,0 +1,10 @@
+{
+  "name": "test-node0",
+  "platform": "configs/platforms/test-node0.json",
+  "proj_dir": "/proj/<project>/hcs-results/test",
+  "steps": [
+    {"spec": "configs/experiments/pilot-quadrants.json"},
+    {"wait_for_remote_queue": "test-node1", "timeout_h": 1},
+    {"spec": "configs/experiments/pilot-network.json"}
+  ]
+}

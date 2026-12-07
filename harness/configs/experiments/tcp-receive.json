@@ -1,0 +1,71 @@
+{
+  "name": "tcp-receive",
+  "description": "Networked case (HotNets'22 and paper Sec. 2.3): the DUT receives TCP traffic (P2M-Write) while C2M antagonists run, with a sockperf ping-pong probe for network latency. Reports TCP goodput, retransmits, NIC drop counters and probe latency. Kernel TCP also copies data with the CPU, so the P2M side generates some C2M traffic too, as the paper notes for DCTCP.",
+  "repetitions": 3,
+  "shuffle": true,
+  "seed": 4,
+  "timing": {
+    "warmup_s": 10,
+    "measure_s": 60,
+    "cooldown_s": 10,
+    "settle_s": 2,
+    "rest_s": 5
+  },
+  "counters": {
+    "enabled": true,
+    "slot_s": 5
+  },
+  "c2m_core_counts": [
+    1,
+    2,
+    4,
+    6,
+    8,
+    12
+  ],
+  "c2m_defaults": {
+    "pattern": "seq",
+    "buffer": "1G"
+  },
+  "expect_system": {
+    "governor": "performance",
+    "boost": "off",
+    "nic_irqs": "p2m"
+  },
+  "scenarios": [
+    {
+      "id": "tcp-rx-c2mread",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "tcp",
+        "mem_op": "write",
+        "streams": 2,
+        "parallel": 4
+      },
+      "probe": {
+        "name": "sockperf",
+        "msg_size": 64,
+        "mps": 10000
+      }
+    },
+    {
+      "id": "tcp-rx-c2mrw",
+      "c2m": {
+        "workload": "readwrite"
+      },
+      "p2m": {
+        "kind": "tcp",
+        "mem_op": "write",
+        "streams": 2,
+        "parallel": 4
+      },
+      "probe": {
+        "name": "sockperf",
+        "msg_size": 64,
+        "mps": 10000
+      }
+    }
+  ]
+}

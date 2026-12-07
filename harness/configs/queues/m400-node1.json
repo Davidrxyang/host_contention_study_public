@@ -1,0 +1,8 @@
+{
+  "name": "m400-node1",
+  "platform": "configs/platforms/m400-node1.json",
+  "deadline": "2026-11-18T01:15:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/m400",
+  "_comment": "node1 is only the traffic source for node0's network experiments, so its queue is empty.",
+  "steps": []
+}

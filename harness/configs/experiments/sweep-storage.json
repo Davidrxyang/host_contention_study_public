@@ -1,0 +1,236 @@
+{
+  "repetitions": 3,
+  "shuffle": true,
+  "timing": {
+    "warmup_s": 10,
+    "measure_s": 60,
+    "cooldown_s": 10,
+    "settle_s": 2,
+    "rest_s": 5
+  },
+  "counters": {
+    "enabled": true,
+    "slot_s": 5
+  },
+  "c2m_defaults": {
+    "pattern": "seq",
+    "buffer": "1G"
+  },
+  "expect_system": {
+    "governor": "performance",
+    "boost": "off",
+    "prefetch": "off"
+  },
+  "name": "sweep-storage",
+  "seed": 11,
+  "description": "P2M intensity sweep with local NVMe: the four quadrants at several C2M loads, with 1..8 drives active so the P2M share of memory bandwidth varies. Levels needing more drives than the platform has are dropped at run time. Plot C2M/P2M slowdown against P2M share (scripts/compare.py) to compare chips at equal P2M intensity instead of equal hardware.",
+  "c2m_core_counts": [
+    1,
+    4,
+    8,
+    12,
+    16
+  ],
+  "scenarios": [
+    {
+      "id": "q1",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "storage",
+        "mem_op": "write",
+        "bs": "8M",
+        "iodepth": 64
+      },
+      "p2m_levels": [
+        {
+          "label": "d1",
+          "set": {
+            "devices": 1
+          }
+        },
+        {
+          "label": "d2",
+          "set": {
+            "devices": 2
+          }
+        },
+        {
+          "label": "d3",
+          "set": {
+            "devices": 3
+          }
+        },
+        {
+          "label": "d4",
+          "set": {
+            "devices": 4
+          }
+        },
+        {
+          "label": "d6",
+          "set": {
+            "devices": 6
+          }
+        },
+        {
+          "label": "d8",
+          "set": {
+            "devices": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "c2m": {
+        "workload": "read"
+      },
+      "p2m": {
+        "kind": "storage",
+        "mem_op": "read",
+        "bs": "8M",
+        "iodepth": 64
+      },
+      "p2m_levels": [
+        {
+          "label": "d1",
+          "set": {
+            "devices": 1
+          }
+        },
+        {
+          "label": "d2",
+          "set": {
+            "devices": 2
+          }
+        },
+        {
+          "label": "d3",
+          "set": {
+            "devices": 3
+          }
+        },
+        {
+          "label": "d4",
+          "set": {
+            "devices": 4
+          }
+        },
+        {
+          "label": "d6",
+          "set": {
+            "devices": 6
+          }
+        },
+        {
+          "label": "d8",
+          "set": {
+            "devices": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "c2m": {
+        "workload": "readwrite"
+      },
+      "p2m": {
+        "kind": "storage",
+        "mem_op": "write",
+        "bs": "8M",
+        "iodepth": 64
+      },
+      "p2m_levels": [
+        {
+          "label": "d1",
+          "set": {
+            "devices": 1
+          }
+        },
+        {
+          "label": "d2",
+          "set": {
+            "devices": 2
+          }
+        },
+        {
+          "label": "d3",
+          "set": {
+            "devices": 3
+          }
+        },
+        {
+          "label": "d4",
+          "set": {
+            "devices": 4
+          }
+        },
+        {
+          "label": "d6",
+          "set": {
+            "devices": 6
+          }
+        },
+        {
+          "label": "d8",
+          "set": {
+            "devices": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "c2m": {
+        "workload": "readwrite"
+      },
+      "p2m": {
+        "kind": "storage",
+        "mem_op": "read",
+        "bs": "8M",
+        "iodepth": 64
+      },
+      "p2m_levels": [
+        {
+          "label": "d1",
+          "set": {
+            "devices": 1
+          }
+        },
+        {
+          "label": "d2",
+          "set": {
+            "devices": 2
+          }
+        },
+        {
+          "label": "d3",
+          "set": {
+            "devices": 3
+          }
+        },
+        {
+          "label": "d4",
+          "set": {
+            "devices": 4
+          }
+        },
+        {
+          "label": "d6",
+          "set": {
+            "devices": 6
+          }
+        },
+        {
+          "label": "d8",
+          "set": {
+            "devices": 8
+          }
+        }
+      ]
+    }
+  ]
+}

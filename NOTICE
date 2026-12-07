@@ -1,0 +1,10 @@
+Host contention study
+Copyright 2026 Ruoxing Yang
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The C2M generator (harness/c2m/c2m.c) is a port of the STREAM-based generator,
+and the Cascade Lake counter encodings (harness/configs/counters/intel-skx-clx.json)
+are taken from, the artifact of "Understanding the Host Network"
+(Vuppalapati et al., ACM SIGCOMM 2024):
+https://github.com/host-architecture/understanding-the-host-network

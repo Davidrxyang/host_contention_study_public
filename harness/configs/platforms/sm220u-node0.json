@@ -1,0 +1,69 @@
+{
+  "_comment": "CloudLab Wisconsin sm220u (2x Xeon Silver 4314, Ice Lake-SP, 16 cores per socket, SMT on, 8x DDR4-2666 per socket, ConnectX-6 DX 100G ens2f0np0 = mlx5_0 on socket 0, Samsung PM9A3 960 GB NVMe all on socket 0, SATA boot disk sda). Runs use socket 0 only (cores 1-15, memory node 0), where the NIC and all drives are: the same per-socket setup as sm110p. Checked at bootstrap 2026-11-19 (sm220u-10s10535): 4 NVMe drives (node0 has only 4 physically, lspci agrees; node1 has 8), all blank (no signatures, first 16 MB zero), so raw writes allowed; RoCE v2 GID 3 = 10.10.1.1; MSR 0x1a4 = 0 (prefetchers on) on all 64 threads; intel_cpufreq driver. NOTE: uncore_imc_0..11 cover both sockets and the preset sums all of them, so memory GB/s includes socket 1's (idle) traffic.",
+  "c2m_binary": "c2m/c2m",
+  "c2m_cpus": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "counter_constants": {
+    "core_hz": 2400000000.0,
+    "dclk_hz": 1333000000.0
+  },
+  "counter_preset": "configs/counters/intel-icx-spr.json",
+  "mem_numa_node": 0,
+  "name": "sm220u-node0",
+  "nic": {
+    "iface": "ens2f0np0",
+    "local_ip": "10.10.1.1",
+    "rdma_device": "mlx5_0"
+  },
+  "numa_node": 0,
+  "nvme_devices": [
+    "/dev/nvme0n1",
+    "/dev/nvme1n1",
+    "/dev/nvme2n1",
+    "/dev/nvme3n1"
+  ],
+  "p2m_cpus": [
+    1,
+    2
+  ],
+  "prefetch_msr": {
+    "disable": "0xf",
+    "enable": "0x0",
+    "msr": "0x1a4",
+    "note": "MSR_MISC_FEATURE_CONTROL, valid on Intel server cores since Nehalem"
+  },
+  "probe_cpu": 3,
+  "raw_write_ok_devices": [
+    "/dev/nvme0n1",
+    "/dev/nvme1n1",
+    "/dev/nvme2n1",
+    "/dev/nvme3n1"
+  ],
+  "remote": {
+    "cpus": [
+      2,
+      3
+    ],
+    "probe_cpu": 4,
+    "ssh": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "node1"
+    ],
+    "rdma_device": "mlx5_0"
+  },
+  "vendor_class": "intel"
+}

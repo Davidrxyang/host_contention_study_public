@@ -1,0 +1,22 @@
+{
+  "name": "quadrants-rdma",
+  "description": "Four quadrants with RoCE/RDMA as the P2M source (paper Sec. 2.3). The node under test is the passive perftest server; the remote node writes into (P2M-Write) or reads from (P2M-Read) its memory, so no CPU on the DUT touches the data. Needs RDMA NICs on both nodes and remote.ssh in the platform config.",
+  "repetitions": 3,
+  "shuffle": true,
+  "seed": 3,
+  "timing": {"warmup_s": 10, "measure_s": 60, "cooldown_s": 10, "settle_s": 2, "rest_s": 5},
+  "counters": {"enabled": true, "slot_s": 5},
+  "c2m_core_counts": [1, 2, 3, 4, 5, 6],
+  "c2m_defaults": {"pattern": "seq", "buffer": "1G"},
+  "expect_system": {"governor": "performance", "boost": "off", "prefetch": "off"},
+  "scenarios": [
+    {"id": "q1", "c2m": {"workload": "read"},
+     "p2m": {"kind": "rdma", "mem_op": "write", "msg_size": 65536, "qps": 4, "streams": 2}},
+    {"id": "q2", "c2m": {"workload": "read"},
+     "p2m": {"kind": "rdma", "mem_op": "read", "msg_size": 65536, "qps": 4, "streams": 2}},
+    {"id": "q3", "c2m": {"workload": "readwrite"},
+     "p2m": {"kind": "rdma", "mem_op": "write", "msg_size": 65536, "qps": 4, "streams": 2}},
+    {"id": "q4", "c2m": {"workload": "readwrite"},
+     "p2m": {"kind": "rdma", "mem_op": "read", "msg_size": 65536, "qps": 4, "streams": 2}}
+  ]
+}

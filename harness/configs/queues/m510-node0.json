@@ -1,0 +1,24 @@
+{
+  "name": "m510-node0",
+  "platform": "configs/platforms/m510-node0.json",
+  "deadline": "2026-11-19T11:30:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/m510",
+  "_comment": "Reservation 2026-11-18 17:00 - 11-19 12:00 EST. Priority order, ~14.5 h at ~86 s/run: highest P2M share first, then the paper's quadrants with storage and with RDMA (small messages, DDIO on), then the m510-scaled intensity sweep, then TCP receive.",
+  "steps": [
+    {
+      "spec": "configs/experiments/sweep-p2m-max.json"
+    },
+    {
+      "spec": "configs/experiments/quadrants-storage.json"
+    },
+    {
+      "spec": "configs/experiments/quadrants-rdma.json"
+    },
+    {
+      "spec": "configs/experiments/sweep-m510.json"
+    },
+    {
+      "spec": "configs/experiments/tcp-receive.json"
+    }
+  ]
+}

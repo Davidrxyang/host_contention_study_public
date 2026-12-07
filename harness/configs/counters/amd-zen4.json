@@ -1,0 +1,49 @@
+{
+  "name": "amd-zen4",
+  "verified": true,
+  "notes": [
+    "AMD Zen 4 / Zen 5 EPYC (Genoa, Bergamo, Turin). Verified on Zen 4 (see below); check event names with `hcs probe --perf-list` on other models.",
+    "Memory bandwidth uses the per-UMC (memory controller) PMU amd_umc_N: kernel driver since 6.7, event names (umc_cas_cmd.rd/.wr, umc_mem_clk) in perf's amdzen4 JSON since perf 6.8, so use the Ubuntu 24.04 image. Perf 5.15 (Ubuntu 22.04) has no Zen 4 events at all. Fallback if amd_umc is missing: Data Fabric events local_processor_read_data_beats_cs0..11 and local_processor_write_data_beats_cs0..11 (amd_df PMU).",
+    "umc_cas_cmd.* is summed over all 12 UMCs system-wide, so with memory bound to one NPS4 node it still reports that node's traffic (the other UMCs are idle).",
+    "ls_alloc_mab_count: in-flight L1D misses (Miss Address Buffers, AMD's analog of Intel's LFB). Its description says the count is divided by 4, but measured values on r6615 (perf 6.8 / kernel 6.8) only make sense undivided: 1-core C2M-Read latency comes out at 118 ns (Zen 4 DRAM ~110-120 ns) without a factor 4 and 472 ns with it. MAB occupancy / allocations gives the C2M-Read domain latency (Little's law), the counterpart of the paper's LFB latency.",
+    "AMD has no public equivalents of Intel's IIO/CHA occupancy counters, so P2M domain latency cannot be measured directly; P2M throughput and memory bandwidth still are.",
+    "Set counter_constants.core_hz in the platform config (fixed core clock with boost off).",
+    "VERIFIED on CloudLab r6615 (EPYC 9354P, Ubuntu 24.04, perf 6.8) 2026-11-16: all event names exist; umc_cas_cmd.rd/.wr summed over the 12 amd_umc PMUs, times 64, match app throughput at ratio 1.00-1.04 in the pilot.",
+    "2026-11-17: removed the factor 4 from the MAB formulas (and renamed the event key mab_occ_div4 -> mab_occupancy). Results recorded before this keep the old preset in their counter_preset.json, so their latency / MAB occupancy are 4x too high; fix them with `hcs reparse <dir> --preset configs/counters/amd-zen4.json` (throughput and memory bandwidth are unaffected)."
+  ],
+  "groups": [
+    {
+      "name": "umc_bw",
+      "scope": "system",
+      "events": {
+        "cas_rd": "umc_cas_cmd.rd",
+        "cas_wr": "umc_cas_cmd.wr",
+        "umc_clk": "umc_mem_clk"
+      }
+    },
+    {
+      "name": "mab",
+      "scope": "c2m_cpus",
+      "events": {
+        "mab_allocs": "ls_mab_alloc.load_store_allocations",
+        "cycles": "cycles",
+        "mab_occupancy": "ls_alloc_mab_count"
+      }
+    },
+    {
+      "name": "fills",
+      "scope": "c2m_cpus",
+      "events": {
+        "fills_dram_near": "ls_dmnd_fills_from_sys.dram_io_near",
+        "fills_dram_far": "ls_dmnd_fills_from_sys.dram_io_far",
+        "l2_miss": "l2_cache_req_stat.ic_dc_miss_in_l2"
+      }
+    }
+  ],
+  "derived": {
+    "mem_read_GBps": "cas_rd * 64 / window_s / 1e9",
+    "mem_write_GBps": "cas_wr * 64 / window_s / 1e9",
+    "mab_occupancy_per_core": "mab_occupancy / cycles",
+    "c2m_read_latency_ns": "mab_occupancy / mab_allocs / core_hz * 1e9"
+  }
+}

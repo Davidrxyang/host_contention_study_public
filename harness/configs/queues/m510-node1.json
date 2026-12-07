@@ -1,0 +1,8 @@
+{
+  "name": "m510-node1",
+  "platform": "configs/platforms/m510-node1.json",
+  "deadline": "2026-11-19T11:30:00-05:00",
+  "proj_dir": "/proj/<project>/hcs-results/m510",
+  "_comment": "node1 is only the RDMA/TCP traffic source for node0, so its queue is empty.",
+  "steps": []
+}
