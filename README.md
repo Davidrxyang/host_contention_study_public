@@ -68,7 +68,7 @@ perf uncore counters, MSRs, raw NVMe access and `numactl`.
 ## Data and figures
 
 Raw results for all 3,113 runs (about 1.1 GB) and the verified summary numbers are on
-Zenodo: **DOI: TODO**.
+Zenodo: **DOI: [10.5281/zenodo.24958161](https://doi.org/10.5281/zenodo.24958161)**.
 
 To regenerate the figures, extract the archive into `harness/results/` and run, from
 `harness/` (requires matplotlib):
